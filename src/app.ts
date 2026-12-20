@@ -9,6 +9,8 @@ import { notFoundHandler } from "./middleware/notFound.js";
 import { rbacTestRouter } from "./modules/auth/rbacTest.routes.js";
 import { healthRouter } from "./modules/health/health.routes.js";
 import { meRouter } from "./modules/me/me.routes.js";
+import { notificationsRouter } from "./modules/notifications/notifications.routes.js";
+import { uploadRouter } from "./modules/upload/upload.routes.js";
 
 export interface CreateAppOptions {
   authHandler?: RequestHandler;
@@ -42,6 +44,8 @@ export function createApp(options: CreateAppOptions = {}) {
 
   app.use("/api/health", healthRouter);
   app.use("/api/me", meRouter);
+  app.use("/api/upload", uploadRouter);
+  app.use("/api/notifications", notificationsRouter);
   // TEMPORARY (S3): remove after confirming RBAC 401/403 behavior
   app.use("/api/test-rbac", rbacTestRouter);
 

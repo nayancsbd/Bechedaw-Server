@@ -1,4 +1,5 @@
 import type { ErrorRequestHandler } from "express";
+import multer from "multer";
 import { ZodError } from "zod";
 import { env } from "../config/env.js";
 import { ApiError } from "../lib/errors.js";
@@ -13,6 +14,15 @@ interface MongoDuplicateKeyError extends Error {
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof ApiError) {
     sendError(res, err.statusCode, err.message, err.errors);
+    return;
+  }
+
+  if (err instanceof multer.MulterError) {
+    if (err.code === "LIMIT_FILE_SIZE") {
+      sendError(res, 413, "File is too large. Maximum allowed size is 5 MB.");
+      return;
+    }
+    sendError(res, 400, err.message);
     return;
   }
 
