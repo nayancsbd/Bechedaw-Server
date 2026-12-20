@@ -258,7 +258,6 @@ export async function updateListingStatusAdmin(
     updatedAt: new Date(),
   };
 
-  // Only approved listings may stay featured
   if (input.status !== "approved") {
     updates.isFeatured = false;
   }

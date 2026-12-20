@@ -6,6 +6,11 @@ import morgan from "morgan";
 import { env } from "./config/env.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFoundHandler } from "./middleware/notFound.js";
+import {
+  adminOrdersRouter,
+  adminReviewsRouter,
+  adminTransactionsRouter,
+} from "./modules/admin/admin.routes.js";
 import { rbacTestRouter } from "./modules/auth/rbacTest.routes.js";
 import {
   adminCategoriesRouter,
@@ -56,13 +61,10 @@ export function createApp(options: CreateAppOptions = {}) {
     }),
   );
 
-  // Better Auth MUST be mounted before express.json() so it can read raw bodies.
-  // Express v5 requires the `{*any}` wildcard syntax.
   if (options.authHandler) {
     app.all("/api/auth/{*any}", options.authHandler);
   }
 
-  // Stripe webhook MUST receive raw Buffer body before express.json() parses it.
   app.post(
     "/api/payments/webhook",
     express.raw({ type: "application/json" }),
@@ -93,7 +95,9 @@ export function createApp(options: CreateAppOptions = {}) {
   app.use("/api/payments", paymentsRouter);
   app.use("/api/seller/payments", sellerPaymentsRouter);
   app.use("/api/reviews", reviewsRouter);
-  // TEMPORARY (S3): remove after confirming RBAC 401/403 behavior
+  app.use("/api/admin/orders", adminOrdersRouter);
+  app.use("/api/admin/transactions", adminTransactionsRouter);
+  app.use("/api/admin/reviews", adminReviewsRouter);
   app.use("/api/test-rbac", rbacTestRouter);
 
   app.use(notFoundHandler);

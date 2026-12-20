@@ -13,7 +13,6 @@ import {
   verifyPaymentQuerySchema,
 } from "./payments.validation.js";
 
-// Buyer/public-auth payments routes: mounted at /api/payments
 const router = Router();
 router.use(authenticate);
 
@@ -35,7 +34,6 @@ router.get(
   listMyPaymentsController,
 );
 
-// Seller payments routes: mounted at /api/seller/payments
 const sellerRouter = Router();
 sellerRouter.use(authenticate, requireApprovedSeller);
 

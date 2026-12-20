@@ -133,7 +133,6 @@ export async function enrichListings(
       ? users
           .find(
             { _id: { $in: sellerObjectIds } },
-            // Never expose email, phone, or address in public seller summaries
             { projection: { _id: 1, name: 1, businessName: 1, profileImage: 1 } },
           )
           .toArray()

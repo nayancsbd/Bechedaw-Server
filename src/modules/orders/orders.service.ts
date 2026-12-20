@@ -144,7 +144,6 @@ export async function createOrder(
     throw createHttpError.forbidden("You cannot purchase your own listing");
   }
 
-  // Reuse existing unpaid pending order for the same buyer + listing
   const existingPending = await orders.findOne({
     buyerId: buyer.id,
     listingId: input.listingId,
@@ -165,7 +164,7 @@ export async function createOrder(
     listingTitle: listing.title,
     listingImage: listing.images[0] ?? "",
     listingPrice: listing.price,
-    amount: listing.price, // Always sourced from DB, never client
+    amount: listing.price,
     status: "pending",
     paymentStatus: "unpaid",
     shippingAddress: input.shippingAddress,

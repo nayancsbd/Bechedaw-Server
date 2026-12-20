@@ -21,7 +21,6 @@ router.get(
   listNotificationsController,
 );
 
-// Must come before /:id/read so Express does not treat "read-all" as :id
 router.patch("/read-all", markAllNotificationsReadController);
 
 router.patch(

@@ -68,7 +68,6 @@ export async function createCheckoutSession(buyer: AuthUser, orderId: string) {
 
   const stripe = getStripe();
 
-  // Reuse an existing OPEN Stripe Checkout Session for this order if available
   const existingPending = await payments.findOne(
     { orderId, status: "pending" },
     { sort: { createdAt: -1 } },
@@ -100,11 +99,9 @@ export async function createCheckoutSession(buyer: AuthUser, orderId: string) {
         );
       }
     } catch {
-      // Session unavailable upstream; fall through and create a fresh session
     }
   }
 
-  // Strictly calculate from DB order.amount (never trust client input)
   const { currency, unitAmount } = calculateStripeAmount(order.amount);
   const transactionId = generateTransactionId();
 
@@ -195,10 +192,6 @@ export async function createCheckoutSession(buyer: AuthUser, orderId: string) {
   };
 }
 
-/**
- * Idempotent payment finalizer shared by BOTH the Stripe webhook and
- * GET /api/payments/verify?session_id=.
- */
 export async function finalizePayment(sessionOrId: string | Stripe.Checkout.Session) {
   const stripe = getStripe();
   const session =
@@ -229,7 +222,6 @@ export async function finalizePayment(sessionOrId: string | Stripe.Checkout.Sess
     throw createHttpError.notFound("Payment record not found");
   }
 
-  // Already finalized (idempotent fast path)
   if (payment.status === "paid" && order.paymentStatus === "paid") {
     return {
       status: "paid" as const,
@@ -248,7 +240,6 @@ export async function finalizePayment(sessionOrId: string | Stripe.Checkout.Sess
     };
   }
 
-  // Confirm paid status directly from Stripe
   if (session.payment_status !== "paid") {
     return {
       status: "pending" as const,
@@ -258,7 +249,6 @@ export async function finalizePayment(sessionOrId: string | Stripe.Checkout.Sess
     };
   }
 
-  // Confirm currency and amount match DB order.amount (prefer amount recorded on session creation)
   const expectedCurrency =
     typeof payment.gatewayResponse?.currency === "string"
       ? payment.gatewayResponse.currency.toLowerCase()
@@ -293,7 +283,6 @@ export async function finalizePayment(sessionOrId: string | Stripe.Checkout.Sess
 
   const now = new Date();
 
-  // Atomically claim the listing as SOLD (only if still approved/active & not deleted)
   const soldListing = await listings.findOneAndUpdate(
     {
       _id: new ObjectId(order.listingId),
@@ -310,7 +299,6 @@ export async function finalizePayment(sessionOrId: string | Stripe.Checkout.Sess
     { returnDocument: "after" },
   );
 
-  // Race condition: listing was already sold to another buyer -> refund via Stripe!
   if (!soldListing) {
     let refundStatus: PaymentStatus = "failed";
     let refundId: string | null = null;
@@ -381,7 +369,6 @@ export async function finalizePayment(sessionOrId: string | Stripe.Checkout.Sess
     };
   }
 
-  // Mark payment as paid (guarded by unique partial index payments_one_paid_per_order)
   try {
     await payments.updateOne(
       { _id: payment._id },
@@ -399,7 +386,6 @@ export async function finalizePayment(sessionOrId: string | Stripe.Checkout.Sess
   } catch (err) {
     const mongoErr = err as { code?: number };
     if (mongoErr.code === 11000) {
-      // Another concurrent call already recorded the paid payment for this order
       const existingPaid = await payments.findOne({ orderId, status: "paid" });
       if (existingPaid) {
         return {

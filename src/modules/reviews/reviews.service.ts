@@ -32,7 +32,6 @@ async function enrichPublicReviews(docs: Array<WithId<ReviewDocument>>) {
       ? users
           .find(
             { _id: { $in: reviewerIds.map((id) => new ObjectId(id)) } },
-            // Strictly public fields only (never email, phone, or address)
             { projection: { _id: 1, name: 1, profileImage: 1 } },
           )
           .toArray()
@@ -94,8 +93,8 @@ export async function createReview(
   const doc: ReviewDocument = {
     orderId: input.orderId,
     reviewerId,
-    sellerId: order.sellerId, // Always sourced from DB order
-    listingId: order.listingId, // Always sourced from DB order
+    sellerId: order.sellerId,
+    listingId: order.listingId,
     rating: input.rating,
     comment: input.comment,
     createdAt: new Date(),

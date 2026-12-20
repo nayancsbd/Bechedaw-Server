@@ -6,7 +6,6 @@ import {
   requireApprovedSeller,
 } from "../../middleware/auth.js";
 
-// TEMPORARY (S3): Remove this file and its mount in src/app.ts after RBAC verification.
 const router = Router();
 
 router.get("/admin", authenticate, authorize("admin"), (req, res) => {

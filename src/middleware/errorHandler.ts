@@ -31,7 +31,6 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     return;
   }
 
-  // Malformed JSON request body
   if (
     err instanceof SyntaxError &&
     "status" in err &&
@@ -42,7 +41,6 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     return;
   }
 
-  // MongoDB duplicate key error (E11000)
   const mongoErr = err as MongoDuplicateKeyError;
   if (mongoErr && mongoErr.code === 11000) {
     const fields = mongoErr.keyValue ? Object.keys(mongoErr.keyValue).join(", ") : "field";
@@ -50,7 +48,6 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     return;
   }
 
-  // Unexpected error
   const isProd = env.NODE_ENV === "production";
   if (!isProd) {
     console.error("Unhandled error:", err);

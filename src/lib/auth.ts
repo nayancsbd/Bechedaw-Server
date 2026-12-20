@@ -38,11 +38,6 @@ export function validatePasswordPolicy(password: string): string | null {
   return null;
 }
 
-/**
- * Deletes all Better Auth sessions for a user (used when banning a user).
- * Matches both ObjectId and string representations because @better-auth/mongo-adapter
- * stores foreign key references as ObjectId when possible.
- */
 export async function revokeUserSessions(
   userId: string,
   dbInstance?: Db,
@@ -97,9 +92,6 @@ function buildAuth(db: Db, client: MongoClient) {
           type: [...USER_ROLES],
           required: false,
           defaultValue: "user",
-          // Accepted only on sign-up so users can pick Buy ("user") or Sell ("seller");
-          // user.create.before blocks "admin" and forces sellerStatus="pending" for sellers.
-          // user.update.before blocks any later modification.
           input: true,
         },
         sellerStatus: {
@@ -147,7 +139,6 @@ function buildAuth(db: Db, client: MongoClient) {
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
-        // Enforce password policy (min 6 chars, 1 uppercase, 1 lowercase)
         if (
           ctx.path === "/sign-up/email" ||
           ctx.path === "/change-password" ||
@@ -164,8 +155,6 @@ function buildAuth(db: Db, client: MongoClient) {
           }
         }
 
-        // Prevent users from changing restricted fields via /update-user
-        // (even fields with input: false that Better Auth would otherwise silently drop)
         if (ctx.path === "/update-user") {
           const body = ctx.body as Record<string, unknown> | undefined;
           if (body) {
@@ -182,7 +171,6 @@ function buildAuth(db: Db, client: MongoClient) {
           }
         }
 
-        // Prevent banned users from creating new sessions via email/password sign-in
         if (ctx.path === "/sign-in/email") {
           const body = ctx.body as Record<string, unknown> | undefined;
           if (typeof body?.email === "string") {
@@ -214,8 +202,6 @@ function buildAuth(db: Db, client: MongoClient) {
                 ? "seller"
                 : "user";
 
-            // Never allow role "admin" from sign-up.
-            // If signing up as "seller", force sellerStatus = "pending"; otherwise role = "user".
             return {
               data: {
                 ...user,
@@ -245,7 +231,6 @@ function buildAuth(db: Db, client: MongoClient) {
                 ? typedUser.businessDescription.trim()
                 : "";
 
-            // Create an initial pending seller application when business details were provided
             if (!businessName && !businessDescription) {
               return;
             }

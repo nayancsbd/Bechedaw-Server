@@ -20,7 +20,6 @@ router.get(
   listPublicListingsController,
 );
 
-// Static routes MUST be registered before /:id
 router.get("/featured", listFeaturedListingsController);
 router.get("/locations", listDistinctLocationsController);
 

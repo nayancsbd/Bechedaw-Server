@@ -23,7 +23,6 @@ export interface DatabaseConnection {
   db: Db;
 }
 
-// Cache on globalThis so serverless/hot-reload invocations reuse one pool
 const globalForMongo = globalThis as typeof globalThis & {
   __bechedawMongo?: MongoCache;
 };
@@ -90,7 +89,6 @@ export async function closeDB(): Promise<void> {
   cache.connectPromise = null;
 }
 
-// Typed collection getters
 export function getUsersCollection(dbInstance?: Db): Collection<UserDocument> {
   return (dbInstance ?? getDB()).collection<UserDocument>(COLLECTIONS.USERS);
 }
@@ -176,8 +174,6 @@ export async function ensureIndexes(dbInstance?: Db): Promise<void> {
   const collections = getCollections(dbInstance);
 
   await Promise.all([
-    // Better Auth manages the unique index on users.email (`users_email_uidx`).
-    // Creating a second index on `{ email: 1 }` with a different name triggers IndexOptionsConflict (85).
     collections.users.createIndex(
       { role: 1, sellerStatus: 1 },
       { name: "users_role_seller_status" },

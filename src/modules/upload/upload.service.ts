@@ -7,7 +7,7 @@ export const ALLOWED_IMAGE_MIME_TYPES = [
   "image/webp",
 ] as const;
 
-export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 
 interface ImgBBResponse {
   success?: boolean;

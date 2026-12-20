@@ -19,13 +19,11 @@ import {
   wishlistListingParamsSchema,
 } from "./users.validation.js";
 
-// Profile routes: mounted at /api/profile
 const profileRouter = Router();
 profileRouter.use(authenticate);
 profileRouter.get("/", getMyProfileController);
 profileRouter.patch("/", updateMyProfileController);
 
-// Wishlist routes: mounted at /api/wishlist
 const wishlistRouter = Router();
 wishlistRouter.use(authenticate);
 wishlistRouter.get("/", getWishlistController);
@@ -40,7 +38,6 @@ wishlistRouter.delete(
   removeFromWishlistController,
 );
 
-// Admin user management routes: mounted at /api/admin/users
 const adminUsersRouter = Router();
 adminUsersRouter.use(authenticate, authorize("admin"));
 

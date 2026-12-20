@@ -30,7 +30,6 @@ export const getMyProfileController = asyncHandler(async (req, res) => {
 export const updateMyProfileController = asyncHandler(async (req, res) => {
   const parsed = updateProfileSchema.safeParse(req.body);
   if (!parsed.success) {
-    // S10 explicitly requires 400 for strict profile validation errors
     const err: ZodError = parsed.error;
     throw createHttpError.badRequest(
       "Invalid or restricted profile fields",

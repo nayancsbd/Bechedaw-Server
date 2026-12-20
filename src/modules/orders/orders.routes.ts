@@ -22,7 +22,6 @@ import {
   refundRequestSchema,
 } from "./orders.validation.js";
 
-// User/buyer/order routes: mounted at /api/orders
 const router = Router();
 router.use(authenticate);
 
@@ -33,7 +32,6 @@ router.post(
   createOrderController,
 );
 
-// Static route MUST come before /:id
 router.get(
   "/my",
   validate({ query: listOrdersQuerySchema }),
@@ -70,7 +68,6 @@ router.post(
   refundRequestController,
 );
 
-// Seller sales routes: mounted at /api/seller/orders
 const sellerRouter = Router();
 sellerRouter.use(authenticate, requireApprovedSeller);
 

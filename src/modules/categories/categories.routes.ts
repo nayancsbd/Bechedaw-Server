@@ -16,7 +16,6 @@ import {
   updateCategorySchema,
 } from "./categories.validation.js";
 
-// Public routes: mounted at /api/categories
 const publicRouter = Router();
 
 publicRouter.get("/", listPublicCategoriesController);
@@ -26,7 +25,6 @@ publicRouter.get(
   getPublicCategoryByIdController,
 );
 
-// Admin routes: mounted at /api/admin/categories
 const adminRouter = Router();
 
 adminRouter.use(authenticate, authorize("admin"));

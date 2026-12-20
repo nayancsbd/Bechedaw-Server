@@ -467,7 +467,6 @@ export async function rejectSellerApplicationAdmin(
     },
   );
 
-  // Per S9 spec: role reverts back to "user" on rejection
   if (ObjectId.isValid(existing.userId)) {
     await users.updateOne(
       { _id: new ObjectId(existing.userId) },

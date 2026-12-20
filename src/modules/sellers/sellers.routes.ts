@@ -21,7 +21,6 @@ import {
   suspendSellerSchema,
 } from "./sellers.validation.js";
 
-// User routes: mounted at /api/seller-applications
 const applicationsRouter = Router();
 applicationsRouter.use(authenticate);
 
@@ -32,7 +31,6 @@ applicationsRouter.post(
 );
 applicationsRouter.get("/me", getMyLatestSellerApplicationController);
 
-// Admin seller routes: mounted at /api/admin/sellers
 const adminSellersRouter = Router();
 adminSellersRouter.use(authenticate, authorize("admin"));
 
@@ -57,7 +55,6 @@ adminSellersRouter.patch(
   unsuspendSellerAdminController,
 );
 
-// Admin seller applications routes: mounted at /api/admin/seller-applications
 const adminApplicationsRouter = Router();
 adminApplicationsRouter.use(authenticate, authorize("admin"));
 

@@ -22,7 +22,6 @@ const optionalHttpUrl = z
     "profileImage must be a valid http/https URL or empty string",
   );
 
-// Strict schema: rejects role, sellerStatus, isBanned, email, wishlist, and any unknown key
 export const updateProfileSchema = z
   .object({
     name: z

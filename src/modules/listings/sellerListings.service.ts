@@ -53,7 +53,6 @@ export async function createSellerListing(
   const listings = getListingsCollection();
   const now = new Date();
 
-  // Never trust client-sent status, isFeatured, views, sellerId, or isDeleted
   const doc: ListingDocument = {
     title: input.title,
     description: input.description,
@@ -205,7 +204,6 @@ export async function updateSellerListing(
   if (input.condition !== undefined) updates.condition = input.condition;
   if (input.location !== undefined) updates.location = input.location;
 
-  // Editing an approved/active listing sends it back to admin review
   if (existing.status === "approved" || existing.status === "active") {
     updates.status = "pending";
   }

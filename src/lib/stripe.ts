@@ -12,11 +12,6 @@ export function getStripe(): Stripe {
   return stripeInstance;
 }
 
-/**
- * Converts a DB order amount (BDT) into Stripe's smallest currency unit
- * using STRIPE_CURRENCY and STRIPE_BDT_PER_USD.
- * Always used for BOTH session creation and finalizePayment verification.
- */
 export function calculateStripeAmount(orderAmountBdt: number): {
   currency: string;
   unitAmount: number;
@@ -34,7 +29,6 @@ export function calculateStripeAmount(orderAmountBdt: number): {
     return { currency, unitAmount };
   }
 
-  // Zero-decimal or standard 2-decimal currencies
   const unitAmount = Math.round(orderAmountBdt * 100);
   if (unitAmount <= 0) {
     throw createHttpError.badRequest("Invalid order amount for checkout");
