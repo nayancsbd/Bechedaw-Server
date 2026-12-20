@@ -11,6 +11,11 @@ import {
   adminReviewsRouter,
   adminTransactionsRouter,
 } from "./modules/admin/admin.routes.js";
+import {
+  adminAnalyticsRouter,
+  sellerAnalyticsRouter,
+  userAnalyticsRouter,
+} from "./modules/analytics/analytics.routes.js";
 import { rbacTestRouter } from "./modules/auth/rbacTest.routes.js";
 import {
   adminCategoriesRouter,
@@ -98,6 +103,9 @@ export function createApp(options: CreateAppOptions = {}) {
   app.use("/api/admin/orders", adminOrdersRouter);
   app.use("/api/admin/transactions", adminTransactionsRouter);
   app.use("/api/admin/reviews", adminReviewsRouter);
+  app.use("/api/user/analytics", userAnalyticsRouter);
+  app.use("/api/seller/analytics", sellerAnalyticsRouter);
+  app.use("/api/admin/analytics", adminAnalyticsRouter);
   app.use("/api/test-rbac", rbacTestRouter);
 
   app.use(notFoundHandler);
