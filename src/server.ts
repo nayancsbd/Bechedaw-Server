@@ -1,8 +1,8 @@
 import { toNodeHandler } from "better-auth/node";
 import { createApp } from "./app.js";
-import { initAuth } from "./config/auth.js";
-import { closeDB, connectDB, ensureIndexes } from "./config/db.js";
 import { env } from "./config/env.js";
+import { initAuth } from "./lib/auth.js";
+import { closeDB, connectDB, ensureIndexes } from "./lib/db.js";
 
 async function startServer() {
   const { db, client } = await connectDB();

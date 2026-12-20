@@ -1,20 +1,26 @@
-import { initAuth } from "../config/auth.js";
-import { closeDB, connectDB, ensureIndexes, getCollections } from "../config/db.js";
 import { requireEnv } from "../config/env.js";
+import { initAuth, validatePasswordPolicy } from "../lib/auth.js";
+import {
+  closeDB,
+  connectDB,
+  ensureIndexes,
+  getUsersCollection,
+} from "../lib/db.js";
 
 async function seedAdmin() {
   const adminName = requireEnv("ADMIN_NAME");
   const adminEmail = requireEnv("ADMIN_EMAIL").toLowerCase();
   const adminPassword = requireEnv("ADMIN_PASSWORD");
 
-  if (adminPassword.length < 8) {
-    throw new Error("ADMIN_PASSWORD must be at least 8 characters long.");
+  const passwordError = validatePasswordPolicy(adminPassword);
+  if (passwordError) {
+    throw new Error(`Invalid ADMIN_PASSWORD: ${passwordError}`);
   }
 
   const { db, client } = await connectDB();
   await ensureIndexes(db);
   const auth = initAuth(db, client);
-  const { users } = getCollections(db);
+  const users = getUsersCollection(db);
 
   const existing = await users.findOne({ email: adminEmail });
 
