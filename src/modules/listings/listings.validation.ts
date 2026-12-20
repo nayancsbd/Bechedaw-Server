@@ -133,6 +133,50 @@ export const listSellerListingsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(12),
 });
 
+export const ADMIN_LISTING_SORT_OPTIONS = [
+  "newest",
+  "oldest",
+  "price_asc",
+  "price_desc",
+  "popular",
+] as const;
+
+export type AdminListingSortOption = (typeof ADMIN_LISTING_SORT_OPTIONS)[number];
+
+export const listAdminListingsQuerySchema = z.object({
+  q: z
+    .string()
+    .trim()
+    .max(120)
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : undefined)),
+  status: z.enum(LISTING_STATUSES).optional(),
+  category: z
+    .string()
+    .trim()
+    .max(80)
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : undefined)),
+  seller: z
+    .string()
+    .trim()
+    .max(120)
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : undefined)),
+  sort: z.enum(ADMIN_LISTING_SORT_OPTIONS).optional().default("newest"),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(12),
+});
+
+export const adminUpdateListingStatusSchema = z.object({
+  status: z.enum(["approved", "rejected", "pending"]),
+  reason: z
+    .string()
+    .trim()
+    .max(300, "Reason must be at most 300 characters")
+    .optional(),
+});
+
 export type ListingIdParams = z.infer<typeof listingIdParamsSchema>;
 export type ListPublicListingsQuery = z.infer<
   typeof listPublicListingsQuerySchema
@@ -141,4 +185,10 @@ export type CreateListingInput = z.infer<typeof createListingSchema>;
 export type UpdateListingInput = z.infer<typeof updateListingSchema>;
 export type ListSellerListingsQuery = z.infer<
   typeof listSellerListingsQuerySchema
+>;
+export type ListAdminListingsQuery = z.infer<
+  typeof listAdminListingsQuerySchema
+>;
+export type AdminUpdateListingStatusInput = z.infer<
+  typeof adminUpdateListingStatusSchema
 >;
