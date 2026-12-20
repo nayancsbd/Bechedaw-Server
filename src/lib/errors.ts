@@ -1,11 +1,11 @@
-export class AppError extends Error {
+export class ApiError extends Error {
   public readonly statusCode: number;
   public readonly errors?: unknown;
   public readonly isOperational: boolean;
 
   constructor(statusCode: number, message: string, errors?: unknown) {
     super(message);
-    this.name = "AppError";
+    this.name = "ApiError";
     this.statusCode = statusCode;
     this.errors = errors;
     this.isOperational = true;
@@ -15,13 +15,13 @@ export class AppError extends Error {
 
 export const createHttpError = {
   badRequest: (message = "Bad request", errors?: unknown) =>
-    new AppError(400, message, errors),
+    new ApiError(400, message, errors),
   unauthorized: (message = "Authentication required") =>
-    new AppError(401, message),
+    new ApiError(401, message),
   forbidden: (message = "You do not have permission to perform this action") =>
-    new AppError(403, message),
-  notFound: (message = "Resource not found") => new AppError(404, message),
-  conflict: (message = "Resource already exists") => new AppError(409, message),
+    new ApiError(403, message),
+  notFound: (message = "Resource not found") => new ApiError(404, message),
+  conflict: (message = "Resource already exists") => new ApiError(409, message),
   unprocessable: (message = "Validation failed", errors?: unknown) =>
-    new AppError(422, message, errors),
+    new ApiError(422, message, errors),
 };

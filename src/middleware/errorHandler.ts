@@ -1,7 +1,7 @@
 import type { ErrorRequestHandler } from "express";
 import { ZodError } from "zod";
 import { env } from "../config/env.js";
-import { AppError } from "../lib/errors.js";
+import { ApiError } from "../lib/errors.js";
 import { sendError } from "../lib/response.js";
 import { formatZodErrors } from "./validate.js";
 
@@ -11,7 +11,7 @@ interface MongoDuplicateKeyError extends Error {
 }
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
-  if (err instanceof AppError) {
+  if (err instanceof ApiError) {
     sendError(res, err.statusCode, err.message, err.errors);
     return;
   }

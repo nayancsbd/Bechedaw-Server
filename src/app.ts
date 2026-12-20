@@ -2,6 +2,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import express, { type RequestHandler } from "express";
 import helmet from "helmet";
+import morgan from "morgan";
 import { env } from "./config/env.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFoundHandler } from "./middleware/notFound.js";
@@ -17,6 +18,9 @@ export function createApp(options: CreateAppOptions = {}) {
   app.set("trust proxy", 1);
 
   app.use(helmet());
+  if (env.NODE_ENV !== "test") {
+    app.use(morgan(env.NODE_ENV === "production" ? "combined" : "dev"));
+  }
   app.use(
     cors({
       origin: env.CLIENT_URL,
