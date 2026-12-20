@@ -23,6 +23,7 @@ import {
   paymentsRouter,
   sellerPaymentsRouter,
 } from "./modules/payments/payments.routes.js";
+import { reviewsRouter } from "./modules/reviews/reviews.routes.js";
 import {
   adminSellerApplicationsRouter,
   adminSellersRouterExport,
@@ -91,6 +92,7 @@ export function createApp(options: CreateAppOptions = {}) {
   app.use("/api/seller/orders", sellerOrdersRouter);
   app.use("/api/payments", paymentsRouter);
   app.use("/api/seller/payments", sellerPaymentsRouter);
+  app.use("/api/reviews", reviewsRouter);
   // TEMPORARY (S3): remove after confirming RBAC 401/403 behavior
   app.use("/api/test-rbac", rbacTestRouter);
 
