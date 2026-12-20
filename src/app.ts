@@ -17,6 +17,7 @@ import { listingsRouter } from "./modules/listings/listings.routes.js";
 import { sellerListingsRouter } from "./modules/listings/sellerListings.routes.js";
 import { meRouter } from "./modules/me/me.routes.js";
 import { notificationsRouter } from "./modules/notifications/notifications.routes.js";
+import { ordersRouter, sellerOrdersRouter } from "./modules/orders/orders.routes.js";
 import {
   adminSellerApplicationsRouter,
   adminSellersRouterExport,
@@ -74,6 +75,8 @@ export function createApp(options: CreateAppOptions = {}) {
   app.use("/api/profile", profileRouterExport);
   app.use("/api/wishlist", wishlistRouterExport);
   app.use("/api/admin/users", adminUsersRouterExport);
+  app.use("/api/orders", ordersRouter);
+  app.use("/api/seller/orders", sellerOrdersRouter);
   // TEMPORARY (S3): remove after confirming RBAC 401/403 behavior
   app.use("/api/test-rbac", rbacTestRouter);
 

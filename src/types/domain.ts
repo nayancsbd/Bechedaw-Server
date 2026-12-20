@@ -107,11 +107,19 @@ export interface ListingDocument {
   updatedAt: Date;
 }
 
+export interface ShippingAddress {
+  fullName: string;
+  phone: string;
+  address: string;
+  city: string;
+  postalCode: string;
+}
+
 export interface OrderStatusHistoryEntry {
   status: OrderStatus;
+  at: Date;
   note?: string;
-  changedBy: string;
-  changedAt: Date;
+  changedBy?: string;
 }
 
 export interface OrderDocument {
@@ -125,7 +133,7 @@ export interface OrderDocument {
   amount: number;
   status: OrderStatus;
   paymentStatus: OrderPaymentStatus;
-  shippingAddress: string;
+  shippingAddress: ShippingAddress;
   statusHistory: OrderStatusHistoryEntry[];
   refundRequested: boolean;
   refundReason?: string;
