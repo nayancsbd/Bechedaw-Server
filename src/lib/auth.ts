@@ -61,7 +61,7 @@ export async function revokeUserSessions(
 
 function buildAuth(db: Db, client: MongoClient) {
   const secret = requireEnv("BETTER_AUTH_SECRET");
-  const baseURL = requireEnv("BETTER_AUTH_URL");
+  const baseURL = requireEnv("BETTER_AUTH_URL").replace(/\/+$/, "");
 
   const socialProviders =
     env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET

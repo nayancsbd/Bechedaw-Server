@@ -6,7 +6,9 @@ import morgan from "morgan";
 import { env } from "./config/env.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFoundHandler } from "./middleware/notFound.js";
+import { rbacTestRouter } from "./modules/auth/rbacTest.routes.js";
 import { healthRouter } from "./modules/health/health.routes.js";
+import { meRouter } from "./modules/me/me.routes.js";
 
 export interface CreateAppOptions {
   authHandler?: RequestHandler;
@@ -39,6 +41,9 @@ export function createApp(options: CreateAppOptions = {}) {
   app.use(cookieParser());
 
   app.use("/api/health", healthRouter);
+  app.use("/api/me", meRouter);
+  // TEMPORARY (S3): remove after confirming RBAC 401/403 behavior
+  app.use("/api/test-rbac", rbacTestRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
