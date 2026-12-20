@@ -9,7 +9,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "seed:admin": "tsx src/scripts/seedAdmin.ts"
+    "seed:admin": "tsx src/scripts/seedAdmin.ts",
+    "seed:categories": "tsx src/scripts/seedCategories.ts"
   },
   "dependencies": {
     "@better-auth/mongo-adapter": "^1.7.31",

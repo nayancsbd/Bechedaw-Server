@@ -7,6 +7,10 @@ import { env } from "./config/env.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFoundHandler } from "./middleware/notFound.js";
 import { rbacTestRouter } from "./modules/auth/rbacTest.routes.js";
+import {
+  adminCategoriesRouter,
+  categoriesRouter,
+} from "./modules/categories/categories.routes.js";
 import { healthRouter } from "./modules/health/health.routes.js";
 import { meRouter } from "./modules/me/me.routes.js";
 import { notificationsRouter } from "./modules/notifications/notifications.routes.js";
@@ -46,6 +50,8 @@ export function createApp(options: CreateAppOptions = {}) {
   app.use("/api/me", meRouter);
   app.use("/api/upload", uploadRouter);
   app.use("/api/notifications", notificationsRouter);
+  app.use("/api/categories", categoriesRouter);
+  app.use("/api/admin/categories", adminCategoriesRouter);
   // TEMPORARY (S3): remove after confirming RBAC 401/403 behavior
   app.use("/api/test-rbac", rbacTestRouter);
 

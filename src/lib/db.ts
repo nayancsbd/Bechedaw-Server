@@ -176,10 +176,8 @@ export async function ensureIndexes(dbInstance?: Db): Promise<void> {
   const collections = getCollections(dbInstance);
 
   await Promise.all([
-    collections.users.createIndex(
-      { email: 1 },
-      { unique: true, name: "users_email_unique" },
-    ),
+    // Better Auth manages the unique index on users.email (`users_email_uidx`).
+    // Creating a second index on `{ email: 1 }` with a different name triggers IndexOptionsConflict (85).
     collections.users.createIndex(
       { role: 1, sellerStatus: 1 },
       { name: "users_role_seller_status" },
