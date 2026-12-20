@@ -11,6 +11,7 @@ import {
   adminReviewsRouter,
   adminTransactionsRouter,
 } from "./modules/admin/admin.routes.js";
+import { aiRouter } from "./modules/ai/ai.routes.js";
 import {
   adminAnalyticsRouter,
   sellerAnalyticsRouter,
@@ -106,6 +107,7 @@ export function createApp(options: CreateAppOptions = {}) {
   app.use("/api/user/analytics", userAnalyticsRouter);
   app.use("/api/seller/analytics", sellerAnalyticsRouter);
   app.use("/api/admin/analytics", adminAnalyticsRouter);
+  app.use("/api/ai", aiRouter);
   app.use("/api/test-rbac", rbacTestRouter);
 
   app.use(notFoundHandler);

@@ -139,3 +139,52 @@ export function requireApprovedSeller(
 
   next();
 }
+
+export async function optionalAuthenticate(
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+): Promise<void> {
+  const token = extractBearerToken(req);
+  if (!token) {
+    next();
+    return;
+  }
+
+  try {
+    const baseURL = requireEnv("BETTER_AUTH_URL").replace(/\/+$/, "");
+    const { payload } = await jwtVerify(token, getRemoteJWKS(baseURL), {
+      issuer: baseURL,
+      audience: baseURL,
+    });
+    const sub =
+      typeof payload.sub === "string" && payload.sub.trim().length > 0
+        ? payload.sub.trim()
+        : null;
+    if (!sub) {
+      next();
+      return;
+    }
+
+    const users = getUsersCollection();
+    const filter = ObjectId.isValid(sub)
+      ? { $or: [{ _id: new ObjectId(sub) }, { id: sub }] }
+      : { id: sub };
+    const userDoc = await users.findOne(filter, {
+      projection: { _id: 1, email: 1, role: 1, sellerStatus: 1, isBanned: 1 },
+    });
+
+    if (userDoc && !userDoc.isBanned) {
+      req.user = {
+        id: userDoc._id ? userDoc._id.toHexString() : sub,
+        email: userDoc.email,
+        role: userDoc.role,
+        sellerStatus: userDoc.sellerStatus ?? undefined,
+        isBanned: false,
+      };
+    }
+  } catch {
+  }
+
+  next();
+}
