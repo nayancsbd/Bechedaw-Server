@@ -191,6 +191,26 @@ export async function ensureIndexes(dbInstance?: Db): Promise<void> {
       { name: "listings_public_browse" },
     ),
     collections.listings.createIndex(
+      { title: "text", description: "text" },
+      { name: "listings_text_search" },
+    ),
+    collections.listings.createIndex(
+      { price: 1 },
+      { name: "listings_price" },
+    ),
+    collections.listings.createIndex(
+      { location: 1 },
+      { name: "listings_location" },
+    ),
+    collections.listings.createIndex(
+      { views: -1 },
+      { name: "listings_views" },
+    ),
+    collections.listings.createIndex(
+      { createdAt: -1 },
+      { name: "listings_created_at" },
+    ),
+    collections.listings.createIndex(
       { sellerId: 1, isDeleted: 1, createdAt: -1 },
       { name: "listings_by_seller" },
     ),
