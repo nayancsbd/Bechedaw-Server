@@ -235,6 +235,14 @@ export async function ensureIndexes(dbInstance?: Db): Promise<void> {
       { unique: true, name: "payments_transaction_unique" },
     ),
     collections.payments.createIndex(
+      { orderId: 1 },
+      {
+        unique: true,
+        partialFilterExpression: { status: "paid" },
+        name: "payments_one_paid_per_order",
+      },
+    ),
+    collections.payments.createIndex(
       { orderId: 1, status: 1 },
       { name: "payments_by_order_status" },
     ),

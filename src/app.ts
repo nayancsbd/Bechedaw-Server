@@ -18,6 +18,11 @@ import { sellerListingsRouter } from "./modules/listings/sellerListings.routes.j
 import { meRouter } from "./modules/me/me.routes.js";
 import { notificationsRouter } from "./modules/notifications/notifications.routes.js";
 import { ordersRouter, sellerOrdersRouter } from "./modules/orders/orders.routes.js";
+import { stripeWebhookController } from "./modules/payments/payments.controller.js";
+import {
+  paymentsRouter,
+  sellerPaymentsRouter,
+} from "./modules/payments/payments.routes.js";
 import {
   adminSellerApplicationsRouter,
   adminSellersRouterExport,
@@ -56,6 +61,13 @@ export function createApp(options: CreateAppOptions = {}) {
     app.all("/api/auth/{*any}", options.authHandler);
   }
 
+  // Stripe webhook MUST receive raw Buffer body before express.json() parses it.
+  app.post(
+    "/api/payments/webhook",
+    express.raw({ type: "application/json" }),
+    stripeWebhookController,
+  );
+
   app.use(express.json({ limit: "1mb" }));
   app.use(express.urlencoded({ extended: true, limit: "1mb" }));
   app.use(cookieParser());
@@ -77,6 +89,8 @@ export function createApp(options: CreateAppOptions = {}) {
   app.use("/api/admin/users", adminUsersRouterExport);
   app.use("/api/orders", ordersRouter);
   app.use("/api/seller/orders", sellerOrdersRouter);
+  app.use("/api/payments", paymentsRouter);
+  app.use("/api/seller/payments", sellerPaymentsRouter);
   // TEMPORARY (S3): remove after confirming RBAC 401/403 behavior
   app.use("/api/test-rbac", rbacTestRouter);
 
