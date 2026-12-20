@@ -7,6 +7,10 @@ import { env } from "./config/env.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFoundHandler } from "./middleware/notFound.js";
 import {
+  authMutationRateLimit,
+  writeApiRateLimit,
+} from "./middleware/rateLimit.js";
+import {
   adminOrdersRouter,
   adminReviewsRouter,
   adminTransactionsRouter,
@@ -68,18 +72,19 @@ export function createApp(options: CreateAppOptions = {}) {
   );
 
   if (options.authHandler) {
-    app.all("/api/auth/{*any}", options.authHandler);
+    app.all("/api/auth/{*any}", authMutationRateLimit, options.authHandler);
   }
 
   app.post(
     "/api/payments/webhook",
-    express.raw({ type: "application/json" }),
+    express.raw({ type: "application/json", limit: "1mb" }),
     stripeWebhookController,
   );
 
   app.use(express.json({ limit: "1mb" }));
   app.use(express.urlencoded({ extended: true, limit: "1mb" }));
   app.use(cookieParser());
+  app.use(writeApiRateLimit);
 
   app.use("/api/health", healthRouter);
   app.use("/api/me", meRouter);
@@ -108,7 +113,9 @@ export function createApp(options: CreateAppOptions = {}) {
   app.use("/api/seller/analytics", sellerAnalyticsRouter);
   app.use("/api/admin/analytics", adminAnalyticsRouter);
   app.use("/api/ai", aiRouter);
-  app.use("/api/test-rbac", rbacTestRouter);
+  if (env.NODE_ENV !== "production") {
+    app.use("/api/test-rbac", rbacTestRouter);
+  }
 
   app.use(notFoundHandler);
   app.use(errorHandler);
