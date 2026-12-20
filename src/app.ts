@@ -23,6 +23,11 @@ import {
   sellerApplicationsRouter,
 } from "./modules/sellers/sellers.routes.js";
 import { uploadRouter } from "./modules/upload/upload.routes.js";
+import {
+  adminUsersRouterExport,
+  profileRouterExport,
+  wishlistRouterExport,
+} from "./modules/users/users.routes.js";
 
 export interface CreateAppOptions {
   authHandler?: RequestHandler;
@@ -66,6 +71,9 @@ export function createApp(options: CreateAppOptions = {}) {
   app.use("/api/seller-applications", sellerApplicationsRouter);
   app.use("/api/admin/sellers", adminSellersRouterExport);
   app.use("/api/admin/seller-applications", adminSellerApplicationsRouter);
+  app.use("/api/profile", profileRouterExport);
+  app.use("/api/wishlist", wishlistRouterExport);
+  app.use("/api/admin/users", adminUsersRouterExport);
   // TEMPORARY (S3): remove after confirming RBAC 401/403 behavior
   app.use("/api/test-rbac", rbacTestRouter);
 
