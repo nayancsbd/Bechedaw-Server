@@ -3,9 +3,11 @@ import {
   getCategoriesCollection,
   getListingsCollection,
   getOrdersCollection,
+  getUsersCollection,
 } from "../../lib/db.js";
 import { createHttpError } from "../../lib/errors.js";
 import type { ListingDocument } from "../../types/domain.js";
+import { createNotification } from "../notifications/notifications.service.js";
 import { enrichListings, type ListingDTO } from "./listings.service.js";
 import type {
   CreateListingInput,
@@ -209,6 +211,36 @@ export async function updateSellerListing(
   }
 
   await listings.updateOne({ _id }, { $set: updates });
+
+  if (input.price !== undefined && input.price < existing.price) {
+    const users = getUsersCollection();
+    const watchers = await users
+      .find(
+        {
+          wishlist: id,
+          isBanned: { $ne: true },
+        },
+        { projection: { _id: 1 } },
+      )
+      .toArray();
+
+    const targets = watchers
+      .map((u) => u._id.toHexString())
+      .filter((uid) => uid !== sellerId);
+
+    if (targets.length > 0) {
+      await Promise.allSettled(
+        targets.map((uid) =>
+          createNotification(uid, {
+            type: "price_drop",
+            title: "Price Drop on Saved Item!",
+            message: `"${updates.title ?? existing.title}" dropped from ৳${existing.price} to ৳${input.price}.`,
+            link: `/listings/${id}`,
+          }),
+        ),
+      );
+    }
+  }
 
   const updated = await listings.findOne({ _id });
   if (!updated) {
