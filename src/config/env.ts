@@ -11,7 +11,11 @@ const optionalString = z
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(5000),
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
-  CLIENT_URL: z.string().url().default("http://localhost:3000"),
+  CLIENT_URL: z
+    .string()
+    .url()
+    .default("http://localhost:3000")
+    .transform((val) => val.replace(/\/+$/, "")),
 
   MONGODB_URI: optionalString,
   DB_NAME: z.string().min(1).default("bechedaw"),
@@ -20,6 +24,7 @@ const envSchema = z.object({
   BETTER_AUTH_URL: z
     .string()
     .url()
+    .transform((val) => val.replace(/\/+$/, ""))
     .optional()
     .or(z.literal("").transform(() => undefined)),
 
@@ -34,7 +39,7 @@ const envSchema = z.object({
   IMGBB_API_KEY: optionalString,
 
   GEMINI_API_KEY: optionalString,
-  GEMINI_MODEL: z.string().min(1).default("gemini-2.5-flash"),
+  GEMINI_MODEL: z.string().min(1).default("gemini-3.5-flash-lite"),
 
   ADMIN_NAME: optionalString,
   ADMIN_EMAIL: z

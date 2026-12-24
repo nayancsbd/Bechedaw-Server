@@ -67,7 +67,7 @@ Copy `.env.example` to `.env` and fill in values (never commit `.env`):
 | `STRIPE_BDT_PER_USD` | BDT to USD conversion rate (default `120`) |
 | `IMGBB_API_KEY` | ImgBB upload API key |
 | `GEMINI_API_KEY` | Google Gemini API key |
-| `GEMINI_MODEL` | Gemini model ID (default `gemini-2.5-flash`) |
+| `GEMINI_MODEL` | Gemini model ID (default `gemini-3.5-flash-lite`) |
 | `ADMIN_NAME` | Initial seeded admin display name |
 | `ADMIN_EMAIL` | Initial seeded admin email |
 | `ADMIN_PASSWORD` | Initial seeded admin password (min 6 chars, uppercase + lowercase) |

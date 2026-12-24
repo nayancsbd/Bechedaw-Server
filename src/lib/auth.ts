@@ -72,7 +72,7 @@ function buildAuth(db: Db, client: MongoClient) {
     secret,
     baseURL,
     basePath: "/api/auth",
-    trustedOrigins: [env.CLIENT_URL],
+    trustedOrigins: Array.from(new Set([env.CLIENT_URL, baseURL])),
     database: mongodbAdapter(db, {
       client,
     }),
