@@ -2,7 +2,7 @@
 
 Backend REST API for **Bechedaw.com**, a role-based community marketplace for pre-owned goods built with Express 5, TypeScript (ESM), MongoDB native driver, Better Auth (JWT + JWKS), Stripe Checkout, ImgBB, and Google Gemini.
 
-- **Live API URL:** `https://bechedaw.nayanbddm.vercel.app/api
+- **Live API URL:** `https://bechedaw-nayanbddm.vercel.app/api
 - **Client Repo:** `https://github.com/nayancsbd/Bechedaw-Client`
 - **Server Repo:** `https://github.com/nayancsbd/Bechedaw-Server`
 

@@ -1,9 +1,17 @@
+import { toNodeHandler } from "better-auth/node";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import express, { type RequestHandler } from "express";
+import express, {
+  type Express,
+  type Request,
+  type RequestHandler,
+  type Response,
+} from "express";
 import helmet from "helmet";
 import morgan from "morgan";
 import { env } from "./config/env.js";
+import { initAuth } from "./lib/auth.js";
+import { connectDB, ensureIndexes } from "./lib/db.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFoundHandler } from "./middleware/notFound.js";
 import {
@@ -60,7 +68,12 @@ export function createApp(options: CreateAppOptions = {}) {
 
   app.set("trust proxy", 1);
 
-  app.use(helmet());
+  const createHelmet = (
+    typeof helmet === "function"
+      ? helmet
+      : (helmet as unknown as { default: () => RequestHandler }).default
+  ) as unknown as () => RequestHandler;
+  app.use(createHelmet());
   if (env.NODE_ENV !== "test") {
     app.use(morgan(env.NODE_ENV === "production" ? "combined" : "dev"));
   }
@@ -85,6 +98,14 @@ export function createApp(options: CreateAppOptions = {}) {
   app.use(express.urlencoded({ extended: true, limit: "1mb" }));
   app.use(cookieParser());
   app.use(writeApiRateLimit);
+
+  app.get("/", (_req, res) => {
+    res.status(200).json({
+      success: true,
+      message: "Bechedaw API is running",
+      data: { health: "/api/health" },
+    });
+  });
 
   app.use("/api/health", healthRouter);
   app.use("/api/me", meRouter);
@@ -121,4 +142,33 @@ export function createApp(options: CreateAppOptions = {}) {
   app.use(errorHandler);
 
   return app;
+}
+
+const globalForApp = globalThis as typeof globalThis & {
+  __bechedawAppPromise?: Promise<Express>;
+};
+
+async function getInitializedApp(): Promise<Express> {
+  if (!globalForApp.__bechedawAppPromise) {
+    globalForApp.__bechedawAppPromise = (async () => {
+      const { db, client } = await connectDB();
+      await ensureIndexes(db);
+      const auth = initAuth(db, client);
+      return createApp({
+        authHandler: toNodeHandler(auth),
+      });
+    })().catch((err) => {
+      globalForApp.__bechedawAppPromise = undefined;
+      throw err;
+    });
+  }
+  return globalForApp.__bechedawAppPromise;
+}
+
+export default async function handler(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const app = await getInitializedApp();
+  app(req, res);
 }
